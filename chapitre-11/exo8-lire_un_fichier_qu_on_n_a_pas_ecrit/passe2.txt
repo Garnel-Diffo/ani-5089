@@ -1,0 +1,14 @@
+Fichier lu : Kernel/Runtime/NKXR/src/NKXR/Backend/NkXrSimulatorBackend.cpp, 654 lignes (depot Rihen-Universe/Nkentseu, branche main).
+
+Ce que ce fichier expose : une seule classe, NkXrSimulatorBackend, qui remplit le contrat NKIXrBackend. De l'exterieur, personne ne l'appelle par son nom : la fabrique (dans NkXrSession.cpp) la construit quand le champ backend de la description vaut simulateur, et tout le reste passe par l'interface. Voici la frontiere, par role.
+
+Cycle de vie : Initialize (prend la description complete), Shutdown, GetState, PollEvent (les changements d'etat arrivent comme des evenements, dans l'ordre d'un vrai runtime), BeginSession, EndSession, RequestExit.
+Identite : GetSystemInfo (nom du systeme, ecart des yeux, taille recommandee par oeil, une demi-fenetre).
+Boucle de trame : WaitFrame (rend l'instant predit, la periode et s'il faut dessiner), BeginFrame, EndFrame (valide la soumission, ne compose pas).
+Reperes et vues : LocateViews (une vue par oeil dans l'espace demande, pour un instant donne), LocateSpace (un espace exprime dans un autre).
+Entrees : AttachActions, SyncActions, GetActionStateBool, GetActionStateFloat, GetActionStateVec2, LocateActionPose.
+Crochets de test, publics eux aussi et propres au simulateur : DebugSetHead (poser la tete sans environnement ni souris) et DebugPushSample (injecter un echantillon horodate).
+
+Ce que la frontiere laisse dehors : les constantes de reglage et l'horloge locale sont dans un espace de noms anonyme, et PushHeadSample, SampleAt, SpaceInStage, QueueStateChange et EyeFov sont privees ; aucun appelant ne peut les employer. Les fonctions de l'interface qui ne sont pas redefinies (vibrations, mains, metriques, cadences d'affichage, masque de visibilite, liaison Vulkan, images du casque) gardent leur reponse neutre, definie dans NKIXrBackend.h.
+
+Ce que la frontiere ne garantit pas seule : BeginFrame accepte ici n'importe quand et rend vrai, meme si une trame est deja ouverte ; EndFrame refuse bien une fin sans debut, mais sans rien journaliser. C'est NkXrSession qui refuse la double ouverture et qui dit pourquoi. Employe nu, hors de la session, ce backend serait donc moins severe que le simulateur que l'application voit.

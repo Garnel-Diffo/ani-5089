@@ -1,0 +1,13 @@
+Fichier lu : Kernel/Runtime/NKXR/src/NKXR/Backend/NkXrSimulatorBackend.cpp, 654 lignes (depot Rihen-Universe/Nkentseu, branche main).
+
+Ma question : quand mon application demande les poses des yeux pour l'instant d'affichage predit, comment le simulateur fabrique-t-il la pose de cet instant, et sous quelle condition deux executions donnent-elles exactement les memes nombres ?
+
+Le chemin que j'ai suivi :
+1. WaitFrame (lignes 210 a 288) est la porte d'entree. Elle prend l'heure reelle (ligne 217), vide l'accumulateur de souris (224 a 230), et ne lit souris et clavier que si la pose n'est pas figee, qu'il y a une fenetre et que la session est en FOCUSED (ligne 234).
+2. Qu'elle ait lu quelque chose ou non, elle pousse un echantillon de tete (ligne 277) et predit l'affichage a maintenant plus une periode (ligne 279). L'instant que l'application recoit n'est donc pas mesure : il est calcule.
+3. PushHeadSample (315 a 324) compose la pose : le tangage est applique d'abord, puis le lacet (produit des matrices RotY * RotX), et le resultat est converti en quaternion. DebugPushSample (326 a 346) lui attache des vitesses deduites de l'echantillon precedent et le range dans un anneau (64 places, declarees dans le .h).
+4. LocateViews (442 a 472) repart de cet anneau : SampleAt (359 a 377) rend l'echantillon le plus recent, ou celui d'il y a latence secondes si une latence est simulee.
+5. Cet echantillon est extrapole jusqu'a l'instant demande par PredictAt, qui vit dans NkXrPose.h (lignes 133 a 137) : l'ecart de temps est borne a plus ou moins 0,1 s, puis position et orientation avancent a vitesse constante.
+6. De retour dans LocateViews, la pose de tete est exprimee dans l'espace demande (449 a 462 : STAGE tel quel, LOCAL par l'inverse de l'ancre, VIEW egal a l'identite), puis chaque oeil est decale de la moitie de l'ecart des yeux (464 a 470) et recoit son champ de vision (EyeFov, 412 a 440).
+
+Ou la question s'arrete : la pose dependrait de l'horloge reelle si la tete avait une vitesse, puisque la duree extrapolee vient de la difference entre l'instant demande et la date de l'echantillon. Avec une pose figee, chaque echantillon est identique au precedent, les deux vitesses valent zero, et l'extrapolation rend la meme pose quel que soit le temps ecoule. DebugSetHead va plus loin (ligne 356) : elle remet la vitesse a zero apres avoir pose la tete, pour qu'un saut de test ne soit pas pris pour un mouvement. La condition de reproductibilite est donc une tete sans vitesse : les poses sont alors egales d'une execution a l'autre, alors que les instants, eux, restent ceux de l'horloge. C'est ce qui permet au test de l'exercice 10 de comparer des poses, et ce qui interdit d'y comparer des dates brutes.

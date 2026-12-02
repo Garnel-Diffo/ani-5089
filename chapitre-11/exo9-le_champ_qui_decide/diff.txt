@@ -1,0 +1,4 @@
+407c407
+<     desc.backend = NkXrBackendType::NK_XR_BACKEND_SIMULATOR;   // LE CHAMP
+---
+>     desc.backend = NkXrBackendType::NK_XR_BACKEND_OPENXR;      // LE CHAMP

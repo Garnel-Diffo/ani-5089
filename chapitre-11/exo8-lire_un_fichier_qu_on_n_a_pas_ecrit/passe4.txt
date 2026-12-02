@@ -1,0 +1,7 @@
+Fichier lu : Kernel/Runtime/NKXR/src/NKXR/Backend/NkXrSimulatorBackend.cpp, 654 lignes (depot Rihen-Universe/Nkentseu, branche main).
+
+Decision 1 : tous les reglages viennent de la description de session, le backend ne lit aucune variable d'environnement (commentaire de Initialize, lignes 46 a 50). Ce que cela evite : un backend qui irait chercher un reglage en douce rendrait l'application impossible a piloter par son code, et un menu de reglages porte par une personne coiffee d'un casque ne pourrait pas defaire ce que l'environnement impose. Le prix est visible et petit : le developpeur qui veut l'environnement doit appeler lui-meme NkXrApplyEnvOverrides avant de creer la session.
+
+Decision 2 : l'accumulateur de souris est vide a chaque attente de trame, meme quand la session n'est pas en FOCUSED et qu'on ne fait rien des deltas (lignes 224 a 230). Ce que cela evite : les mouvements faits pendant que l'application n'a pas la main s'additionneraient, et frapperaient d'un coup au retour du focus, par un saut de tete que personne ne saurait relier a sa cause.
+
+Decision 3 : l'ancre de l'espace LOCAL est prise au debut de session avec le lacet seul, jamais le tangage ni le roulis (lignes 161 a 166). Ce que cela evite : si la personne regarde le sol a l'instant du demarrage, un repere qui copierait toute l'orientation de la tete pencherait le monde local entier, et il resterait penche jusqu'a la fin de la session. En gardant le lacet seul, LOCAL reste aligne sur la gravite.
