@@ -1,22 +1,19 @@
-Cout marginal de chaque sous-systeme = moyenne(config avec) - moyenne(config precedente, sans), calcule a partir des valeurs reelles de mesures.txt.
+Classement : (Ranking:) du plus cher au moins cher. Surcout = la ligne RENDER3D+X de mesures.txt moins la ligne RENDER3D (9083 us). La marge a 95 % est celle que calcule mesurer.cpp sur 10 blocs de 40 tours : un surcout plus petit que sa marge ne se distingue pas du bruit.
 
-+SIMULATION       : +1 247 224.6 us   (4553590.0 - 3306365.4)
-+POST_PROCESS     : +2 164 573.4 us   (3126188.2 -  961614.8)
-+TEXT             :  +444 080.0 us   (1078270.0 -  634190.0)
-+SHADOW           :  +428 417.4 us   ( 854475.3 -  426057.9)
-+OVERLAY          :  +380 918.5 us   ( 961614.8 -  580696.3)
-+ANIMATION        :  +101 424.6 us   (3306365.4 - 3204940.8)
-+VFX              :   +78 752.6 us   (3204940.8 - 3126188.2)
-+RENDER2D         :  -220 285.3 us   ( 634190.0 -  854475.3)
-+UI               :  -497 573.7 us   ( 580696.3 - 1078270.0)
+1. POST_PROCESS : +3117 us (12200 - 9083), marge 346 us
+2. SIMULATION : +131 us (9214 - 9083), marge 173 us, ne se distingue pas du bruit
+3. SHADOW : +96 us (9179 - 9083), marge 229 us, ne se distingue pas du bruit
+4. VFX : +78 us (9161 - 9083), marge 133 us, ne se distingue pas du bruit
+5. ANIMATION : +27 us (9110 - 9083), marge 165 us, ne se distingue pas du bruit
+6. RENDER2D : +21 us (9104 - 9083), marge 130 us, ne se distingue pas du bruit
+7. GPU_CULLING : -21 us (9062 - 9083), marge 145 us, ne se distingue pas du bruit
 
-Classement par cout croissant observe, du plus cher au moins cher :
-1. POST_PROCESS (tonemap/bloom/fxaa/ssao, passes plein ecran) - de tres loin le plus cher
-2. SIMULATION (visualisation debug physique)
-3. TEXT (pont NKFont)
-4. SHADOW (CSM + PCSS)
-5. OVERLAY (stats, gizmos de debug)
-6. ANIMATION (squelette/skinning, inactif dans cette scene sans mesh anime)
-7. VFX (particules/trainees/decals, inactif ici sans emetteur)
+Les ombres du soleil : (The sun's shadows:) +3213 us (RENDER3D - RENDER3D_SANS_OMBRE = 9083 - 5870), marge 227 us. Aucun drapeau ne les ajoute, puisque RENDER3D les dessine deja (voir plus bas), d'ou leur place hors de la liste ; par leur cout, elles y seraient premieres, devant POST_PROCESS.
 
-RENDER2D et UI affichent un delta NEGATIF, ce qui est physiquement impossible pour l'ajout d'un sous-systeme : la scene et le nombre de drawcalls 3D ne changent jamais dans cet exercice, donc activer RENDER2D/UI ne devrait rien couter de notable en soi (aucune primitive 2D n'est soumise). Ces deux deltas negatifs refletent le bruit du systeme (processus concurrents sur la machine de mesure) plutot qu'un veritable gain de performance. Ils sont rapportes tels quels par honnetete, mais ne sont pas exploitables pour classer ces deux sous-systemes : leur cout reel, avec cette scene qui ne les sollicite jamais, est proche de zero.
+Ce que le classement dit : (What the ranking says:) deux couts seulement sont reels, et chacun pese plus d'un tiers de l'image du rendu 3D seul : POST_PROCESS (+3117 us) et les ombres (+3213 us). Les trois executions s'accordent : POST_PROCESS +3168, +3500 et +3117 us ; ombres +3461, +3457 et +3213 us, toujours bien au-dessus de leur marge. Les cinq autres sous-systemes restent entre -33 et +319 us selon l'execution ; dans une seule des trois, RENDER2D, SIMULATION et VFX ont depasse leur marge (+319, +274 et +219 us), dans les deux autres aucun. Leurs rangs 2 a 7 changent donc d'une execution a l'autre : leur ordre ci-dessus est celui du bruit, pas un vrai ecart de cout, et le -21 us de GPU_CULLING ne veut pas dire qu'il fait gagner du temps.
+
+Pourquoi POST_PROCESS coute : (Why POST_PROCESS costs:) le prereglage ForGame (NkRendererConfig.h) allume le bloom (6 passes), le SSAO (32 echantillons), le FXAA et le tonemap ACES : autant de passes sur tout l'ecran, a chaque image. C'est aussi le seul sous-systeme qui change l'image : "mesurer IMAGES" compte 57062 pixels sur 57600 qui different du rendu 3D seul ; la salle passe presque au blanc et le SSAO pose des halos sombres dans les coins et autour de l'armoire.
+
+Pourquoi SHADOW ne coute rien : (Why SHADOW costs nothing:) il ne change aucun pixel (0 sur 57600) parce que RENDER3D dessine deja les ombres sans lui. Le moteur dessine 4 tuiles de carte d'ombre par image dans les 8 configurations, RENDER3D seul compris (NkVirtualShadowMaps::GetRenderedSlotsCount, lignes [chauffe] du programme), et l'image sans ombre differe du rendu 3D seul de 1606 pixels. NkRendererConfig.h dit pourtant, au-dessus de NkShadowConfig : "pour ne PAS allouer le sous-systeme shadow, retirer NK_SS_SHADOW". Le moteur ne fait pas ce que dit sa documentation, et le vrai cout des ombres, 3213 us, est deja compte dans les 9083 us de RENDER3D.
+
+Pourquoi les cinq autres ne coutent presque rien : (Why the other five cost almost nothing:) ma salle ne leur donne rien a faire. RENDER2D, VFX, ANIMATION et SIMULATION ne changent pas un pixel (0 sur 57600 chacun) : pas de sprite ni de trait 2D, pas de particule, pas de squelette, et rien a simuler (NkSimulationRenderer.h se decrit lui-meme comme un "Stub pour integration future"). GPU_CULLING, lui, ne doit changer aucun pixel par nature, puisqu'il retire ce qu'on ne voit pas ; il ne vaudrait que par le temps gagne, et avec 19 objets il n'en gagne pas (-21 us, dans le bruit). Allumes sans travail, ils ne coutent presque rien par image ; ils couteront des qu'on leur donnera quelque chose a faire.

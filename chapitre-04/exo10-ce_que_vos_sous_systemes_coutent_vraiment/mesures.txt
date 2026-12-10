@@ -1,12 +1,15 @@
-RENDER3D : 426058 us
-RENDER3D+SHADOW : 854475 us
-RENDER3D+SHADOW+RENDER2D : 634190 us
-...+TEXT : 1078270 us
-...+UI : 580696 us
-...+OVERLAY : 961615 us
-...+POST_PROCESS : 3126188 us
-...+VFX : 3204941 us
-...+ANIMATION : 3306365 us
-...+SIMULATION : 4553590 us
+RENDER3D : 9083 us
+RENDER3D+SHADOW : 9179 us
+RENDER3D+POST_PROCESS : 12200 us
+RENDER3D+RENDER2D : 9104 us
+RENDER3D+VFX : 9161 us
+RENDER3D+ANIMATION : 9110 us
+RENDER3D+SIMULATION : 9214 us
+RENDER3D+GPU_CULLING : 9062 us
+RENDER3D_SANS_OMBRE : 5870 us
 
-Mesures reelles de cette machine, rendu logiciel (NKRHI Software), salle de l'exercice 8 (32 appels de dessin par image), Release. Pour chaque configuration : un nouveau peripherique et un nouveau renderer, 3 images de chauffe non comptees, puis la moyenne de 100 images (et non 400) chronometrees autour de BeginFrame / BeginScene / Submit / Present / EndFrame. Les configurations sont cumulatives (chaque ligne ajoute un sous-systeme a la precedente, au lieu de l'ajouter au seul rendu 3D). Le bruit systeme est important (IDE et autres processus en parallele) : les deltas negatifs de RENDER2D et UI viennent de ce bruit.
+Methode : (Method:) chaque ligne est le temps moyen d'une image de ma salle (celle des exercices 22 a 24 : 18 cubes et un plan, un soleil qui porte ombre, camera fixe) sur 400 images. Une image va du debut de BeginFrame jusqu'a la fin du travail du GPU : apres EndFrame, le programme pose une requete D3D11_QUERY_EVENT et attend qu'elle soit atteinte. Les 30 premieres images ne comptent pas : la toute premiere d'une execution a pris 10321479 us (plus de 10 s, la compilation des nuanceurs). Programme compile en Release (-O2), DirectX 11, Intel HD Graphics 5500, image de 320 x 180, reglages du prereglage ForGame. RENDER3D est le rendu 3D seul ; chaque ligne RENDER3D+X lui ajoute UN sous-systeme, un seul ; RENDER3D_SANS_OMBRE est le rendu 3D seul avec un soleil qui ne porte pas d'ombre (castShadow = false), ajoute parce que RENDER3D dessine deja les ombres (voir classement.txt). NK_SS_OFFSCREEN, la cible ou l'on rend sans fenetre, est allume dans les 9 lignes et s'annule donc dans les surcouts. Les 9 configurations ont chacune leur renderer, dans le meme processus, et dessinent a tour de role, une image chacune par tour, dans un ordre tire au hasard a chaque tour : un ralentissement de la machine les touche toutes de la meme facon.
+
+Programme : (Program:) mesurer.cpp, joint dans ce dossier. Les 9 lignes ci-dessus sont celles qu'ecrit la commande "mesurer ALTERNE --largeur 320 --hauteur 180", recopiees telles quelles ; sur sa sortie d'erreur, elle donne aussi la mediane, le 95e centile, le minimum et le maximum des 400 images de chaque configuration.
+
+Executions : (Runs:) j'ai lance cette commande trois fois de suite ; RENDER3D y a donne 9661, 10077 puis 9083 us. Je garde la troisieme, la plus calme (mediane de RENDER3D la plus basse : 8918 us, contre 9604 et 9960 us), d'apres une regle fixee avant de lancer ces executions. Les deux autres menent aux memes conclusions (voir classement.txt).
