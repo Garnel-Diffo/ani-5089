@@ -1,5 +1,7 @@
 // Exercice 10 : le premier son. Un son joue au demarrage de la salle, sans etre place dans l'espace.
 // MASALLE_DUREE=<secondes> ferme la salle toute seule apres ce temps (sinon : fermer la fenetre).
+// MASALLE_MESURE=1 affiche, a la fin, le temps de Initialize, de Play et de Shutdown (en ms).
+// MASALLE_TAMPON=<images> essaie une autre taille de tampon audio (par defaut : celle du moteur).
 #include "NKAudio/NkAudio.h"
 #include "NKWindow/Core/NkMain.h"
 #include "NKWindow/Core/NkWindow.h"
@@ -14,6 +16,7 @@
 #include "NKRenderer/Mesh/NkMeshSystem.h"
 #include "NKImage/Core/NkImage.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -158,6 +161,12 @@ static NkLightDesc Soleil() {
 
 using namespace nkentseu::audio;
 
+// L'heure en millisecondes, sur l'horloge monotone : sert a mesurer ce que coute le son.
+static double Maintenant() {
+    return std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
 int nkmain(const NkEntryState & /*state*/) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
 
@@ -196,13 +205,18 @@ int nkmain(const NkEntryState & /*state*/) {
     // --- Le son : initialise UNE fois, avant la boucle ; ferme UNE fois, apres. ---
     AudioEngineConfig cfg;
     cfg.sampleRate = 48000;
+    if (const char *t = std::getenv("MASALLE_TAMPON")) cfg.bufferSize = std::atoi(t);   // essai seulement
+    const double t0 = Maintenant();
     if (!AudioEngine::Instance().Initialize(cfg)) { std::printf("moteur sonore non initialise\n"); return 1; }
+    const double msInit = Maintenant() - t0;
     std::printf("dorsal : %s\n", AudioEngine::Instance().GetBackendName());
     std::printf("frequence : %d\n", AudioEngine::Instance().GetSampleRate());   // lue apres Initialize : pas forcement les 48000 demandes
     std::printf("tampon : %d\n", AudioEngine::Instance().GetBufferSize());
     std::printf("latence : %.2f\n", AudioEngine::Instance().GetLatencyMs());
     AudioSample son = AudioGenerator::GenerateTone(440.f, 1.f);
+    const double t1 = Maintenant();
     AudioEngine::Instance().Play(son);      // une fois, au demarrage, sans position : le son est pour les deux oreilles
+    const double msPlay = Maintenant() - t1;
 
     const char *envDuree = std::getenv("MASALLE_DUREE");
     const double duree = envDuree ? std::atof(envDuree) : 0.0;
@@ -223,8 +237,12 @@ int nkmain(const NkEntryState & /*state*/) {
         if (duree > 0.0 && numero >= duree * imagesParSeconde) break;
     }
 
+    const double t2 = Maintenant();
     AudioEngine::Instance().Shutdown();     // le moteur d'abord...
     AudioLoader::Free(son);                 // ...puis l'echantillon : une voix qui joue encore lit ses donnees
+    const double msFin = Maintenant() - t2;
+    if (std::getenv("MASALLE_MESURE"))
+        std::printf("mesure : Initialize %.1f ms, Play %.3f ms, Shutdown + Free %.1f ms\n", msInit, msPlay, msFin);
     // --- fin du son ---
 
     NkRenderer::Destroy(rendu);
