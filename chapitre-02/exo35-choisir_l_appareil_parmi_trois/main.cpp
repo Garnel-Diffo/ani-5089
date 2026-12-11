@@ -31,7 +31,9 @@ int main() {
             return 0;
         }
         if (it->etat != "device") {
-            std::cout << "ERREUR serie est " << it->etat << "\n";
+            // Gabarit de l'enonce "ERREUR serie est etat" : on y met la vraie serie et le vrai etat,
+            // par exemple "ERREUR R58M20 est unauthorized".
+            std::cout << "ERREUR " << it->serie << " est " << it->etat << "\n";
             return 0;
         }
         std::cout << it->serie << "\n";
