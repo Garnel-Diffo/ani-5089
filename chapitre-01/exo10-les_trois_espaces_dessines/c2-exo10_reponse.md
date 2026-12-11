@@ -1,10 +1,45 @@
 # Chapitre 2, exercice 10 - Les trois espaces, dessinés
 
-Pas de code dans cet exercice. Le dessin ci-dessous est une coupe de la salle vue de côté, à l'échelle : 1 caractère = 5 cm en profondeur (`z`, horizontal) et 10 cm en hauteur (`y`, vertical). Le nord (`z = -2 m`, le mur devant l'utilisateur) est à gauche, l'avant du repère du module (`-z`) va donc vers la gauche. La salle fait 4 m de profondeur et 2,50 m de haut ; c'est celle de l'exercice 10 du chapitre précédent.
+Pas de code dans cet exercice. Le dessin est une coupe de la salle vue de côté. Je le rends deux fois : ma feuille dessinée à la main (la photo), puis le même dessin refait au propre et à l'échelle en texte, pour que les hauteurs se lisent. Échelle du dessin en texte : 1 caractère = 5 cm en profondeur (`z`, horizontal) et 1 ligne = 10 cm en hauteur (`y`, vertical). Le nord (`z = -2 m`, le mur devant l'utilisateur) est à gauche, l'avant du repère du module (`-z`) va donc vers la gauche. La salle fait 4 m de profondeur et 2,50 m de haut ; c'est celle de l'exercice 10 du chapitre précédent.
 
-## Le dessin
+## Le dessin à la main
 
 ![1790204056280](image/c2-exo10_reponse/1790204056280.jpg)
+
+## Le même dessin, au propre et à l'échelle
+
+```text
+        avant (-z), mur nord à z = -2 m                                          arrière (+z)
+2,50 m       +--=============----------------------------------------------------------------+
+             |  TL                                                                           |
+2,30 m  =============                                                                        |
+        TV   |                                                                               |
+             |                                                                               |
+             |                                                                               |
+             |                                                                               |
+             |                                                                               |
+1,70 m       |                                       O = L (yeux au démarrage, 1,70 m)       |
+             |                                       :                                       |
+1,50 m       |                               V (yeux maintenant, z = -0,40 ; y = 1,50)       |
+             |                                       :                                       |
+             |                                       :                                       |
+             |                                       :                                       |
+             |                                       :                                       |
+             |                                       :                                       |
+             |  TS                                   :                                       |
+0,80 m       |  =============                        :                                       |
+             |  |           |                        :                                       |
+             |  |           |                        :                                       |
+             |  |           |                        :                                       |
+             |  |           |                        :                                       |
+             |  |           |                        :                                       |
+             |  |           |                        :                                       |
+             |  |           |                        :                                       |
+0,00 m       +---------------------------------------S---------------------------------------+
+         z = -2 m                                  z = 0                                 z = +2 m
+```
+
+Les deux tables du haut ne sont pas posées sur le sol : `TL` est au plafond (2,50 m), et `TV` est à 2,30 m et dépasse du mur du fond (son plateau va de `z = -2,25` à `z = -1,65`, le mur est à `z = -2`). Seule `TS` coïncide avec la vraie table.
 
 Légende :
 
