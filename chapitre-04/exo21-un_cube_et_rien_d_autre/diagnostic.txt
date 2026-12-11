@@ -1,16 +1,41 @@
-Lines:
-    NkMeshHandle cube = renderer->GetMeshSystem()->GetCube();
-    NkLightDesc sun;
-    sun.type       = NkLightType::NK_DIRECTIONAL;
-    sun.direction  = {-0.4f, -0.6f, -0.6f};
-    sun.color      = {1.f, 1.f, 1.f};
-    sun.intensity  = 2.2f;
-    sun.castShadow = false;
-    ctx.lights.PushBack(sun);
-        NkDrawCall3D dc;
-        dc.mesh      = cube;
-        dc.transform = NkMat4f::Translate({0.f, 0.f, -2.f});
-        dc.tint      = {1.f, 1.f, 1.f};
-        renderer->GetRender3D()->Submit(dc);
+Lignes : (Lines:)
+        NkLightDesc soleil;
+        soleil.type = NkLightType::NK_DIRECTIONAL;
+        soleil.direction = {-0.4f, -1.f, -0.3f};
+        soleil.color = {1.f, 0.95f, 0.85f};
+        soleil.intensity = 3.f;
+        ctx.lights.PushBack(soleil);
 
-Cause: le cube s'est affiche du premier coup, donc ce qui aurait pu l'empecher est une cause de la liste que mon code contient deja : la boite englobante (le champ aabb de NkDrawCall3D) n'est jamais renseignee dans ce cube.cpp. Ce que cela produit, observe dans le journal reel de ce programme : le moteur ecrit "[NkRender3D] AABB NON RENSEIGNEE sur une soumission (mesh id=1) : l'etendue est restee inversee. Elle est traitee comme VISIBLE" et dessine quand meme le cube. Dans ce moteur, une boite non renseignee ne fait donc pas disparaitre l'objet, elle empeche seulement le moteur d'ecarter ce qui est hors champ. Je n'ai en revanche pas provoque volontairement une autre cause de la liste (sans lumiere, camera dans le cube, echelle zero) : je ne decris donc pas ce qu'elles produiraient, faute de l'avoir observe.
+    SoumetLeCube(r3d, meshes, centre, cause == Cause::EchelleZero ? 0.f : 1.f, cause);
+
+void SoumetLeCube(NkRender3D *r3d, NkMeshSystem *meshes, const NkVec3f &centre, float echelle,
+                  Cause cause) {
+    NkMeshHandle cube = meshes->GetCube();
+    NkDrawCall3D dc;
+    dc.mesh = cube;
+    // Le cube est tourne de 35 degres autour de y et de 25 degres autour de x : vu de face, il ne
+    // montrerait qu'un carre. L'ordre est Translate * Rotation * Scale : l'echelle agit la premiere
+    // (sur les points du cube), puis la rotation, puis le deplacement au centre.
+    dc.transform = NkMat4f::Translate(centre) * NkMat4f::RotationY(NkAngle::FromDeg(kLacetDeg)) *
+                   NkMat4f::RotationX(NkAngle::FromDeg(kTangageDeg)) *
+                   NkMat4f::Scale({echelle, echelle, echelle});
+    dc.tint = {1.f, 1.f, 1.f};
+    // La boite englobante, en coordonnees du monde : le plus petit pave droit qui contient le cube
+    // tourne. Sa demi-arete sur chaque axe est la demi-arete du cube fois la somme des valeurs
+    // absolues de la ligne correspondante de la matrice de rotation.
+    const float cy = std::cos(kLacetDeg * kRadParDeg), sy = std::sin(kLacetDeg * kRadParDeg);
+    const float cx = std::cos(kTangageDeg * kRadParDeg), sx = std::sin(kTangageDeg * kRadParDeg);
+    const float demi = 0.5f * echelle;
+    const float hx = demi * (std::fabs(cy) + std::fabs(sy * sx) + std::fabs(sy * cx));
+    const float hy = demi * (std::fabs(cx) + std::fabs(sx));
+    const float hz = demi * (std::fabs(sy) + std::fabs(cy * sx) + std::fabs(cy * cx));
+    if (cause == Cause::AabbFausse) {
+        dc.aabb = {{9.f, 0.f, 9.f}, {10.f, 1.f, 10.f}};   // une boite ailleurs que le cube
+    } else if (cause != Cause::AabbAbsente) {
+        dc.aabb = {{centre.x - hx, centre.y - hy, centre.z - hz},
+                   {centre.x + hx, centre.y + hy, centre.z + hz}};
+    }
+    r3d->Submit(dc);
+}
+
+Cause : (Cause:) le cube s'est affiche du premier coup : sur cube.png, 115389 pixels sur 921600 (12.52 %) different du fond, et le cube est entier, a 2 m de la camera. Comme l'enonce le demande, j'ai donc declenche UNE cause de la liste a dessein : une boite englobante fausse, le champ aabb de NkDrawCall3D, qui dit au moteur ou l'objet se trouve dans le monde. Dans la fonction SoumetLeCube de cube.cpp, la ligne `dc.aabb = {{9.f, 0.f, 9.f}, {10.f, 1.f, 10.f}};` place la boite a 9 m du cube (lancement : `cube provoquer aabb_fausse cause.png`). Ce que cela produit : un cadre vide, 0 pixel sur 921600 different du fond, alors que le cube est toujours devant la camera, avec la bonne transformation, la bonne lumiere et la bonne echelle. Le moteur se fie a cette boite pour decider si l'objet est dans le champ de la camera : la boite etant ailleurs, le cube est ecarte, et rien ne s'affiche pour le dire. La boite juste, celle de cube.cpp, est le plus petit pave droit qui contient le cube tourne de 35 et 25 degres : 0.791 ; 0.664 ; 0.831 de demi-arete autour du centre (0 ; 1.529 ; -0.493). Pour comparer, j'ai mesure les autres causes de la meme facon, avec le meme programme : une echelle zero (`provoquer echelle_zero`) et une camera qui regarde ailleurs, cible (0 ; 1.40 ; 5) (`provoquer regard_ailleurs`) donnent aussi 0 pixel ; une boite englobante laissee non renseignee (`provoquer aabb_absente`) ne fait pas disparaitre le cube : 115389 pixels, comme au depart ; sans soleil (`provoquer sans_lumiere`), le cube reste visible mais plus terne (luminance moyenne 153 au lieu de 170 sur 255) : il recoit encore l'ambiance du moteur (SetIBLStrength, reglee a 0.6 dans mon programme).
