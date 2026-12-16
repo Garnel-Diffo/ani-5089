@@ -2,10 +2,11 @@
 // perd en lisibilite.
 //
 // LA SALLE : celle des exercices precedents. Interieur de 4 m sur 4, plafond a 2.50 m, murs de
-// 0.10 m (face interieure a 2.00 m du centre), la porte et les deux fenetres avancees de 1 mm
+// 0.10 m (face interieure a 2.00 m du centre), la porte et les deux fenetres avancees de 0.1 mm
 // (exercice 22), et la table : plateau de 1.20 x 0.80 m, 0.05 m d'epaisseur, dessus a 0.75 m du
-// sol, quatre pieds de 0.05 x 0.05 x 0.70 m (exercice 23). Sur la table, une boite rouge et une
-// boite haute bleue, pour que les ombres aient des volumes a dessiner.
+// sol, centre en x = 0.60 et z = 0.70, quatre pieds de 0.06 x 0.06 x 0.70 m (exercice 23). Sur la
+// table, une boite rouge et une boite haute bleue, pour que les ombres aient des volumes a
+// dessiner.
 //
 // LE SOLEIL DE DEPART : une lumiere directionnelle, direction (-0.4 ; -1 ; -0.3), couleur
 // (1 ; 0.95 ; 0.85), intensite 3, castShadow = true. Les ombres ne sont calculees que si le
@@ -160,8 +161,8 @@ void DessineLaSalle(Rendu &r, const Soleil &s) {
 
     // La camera ne bouge pas d'une capture a l'autre.
     NkCamera3DData cd;
-    cd.position = {1.60f, 1.65f, 1.70f};
-    cd.target = {-0.40f, 0.55f, -0.70f};
+    cd.position = {1.90f, 1.95f, 1.90f};
+    cd.target = {-0.50f, 0.15f, -0.60f};
     cd.up = {0.f, 1.f, 0.f};
     cd.fovY = 70.f;
     cd.aspect = float32(kLargeur) / float32(kHauteur);
@@ -195,22 +196,22 @@ void DessineLaSalle(Rendu &r, const Soleil &s) {
     Boite(r3d, meshes, {0.f, 1.25f, 2.05f}, {4.2f, 2.50f, 0.10f}, mur, false);    // entree
     Boite(r3d, meshes, {-2.05f, 1.25f, 0.f}, {0.10f, 2.50f, 4.2f}, mur, false);   // gauche
     Boite(r3d, meshes, {2.05f, 1.25f, 0.f}, {0.10f, 2.50f, 4.2f}, mur, false);    // droit
-    // La porte et les fenetres (exercice 22), face avant a 1 mm devant le mur.
-    Boite(r3d, meshes, {-0.70f, 1.00f, -2.009f}, {0.90f, 2.00f, 0.02f}, {0.45f, 0.26f, 0.12f},
+    // La porte et les fenetres (exercice 22), face avant a 0.1 mm devant le mur.
+    Boite(r3d, meshes, {-0.70f, 1.00f, -2.0099f}, {0.90f, 2.00f, 0.02f}, {0.45f, 0.26f, 0.12f},
           false);
     for (float32 z : {-0.90f, 0.90f}) {
-        Boite(r3d, meshes, {-2.009f, 1.40f, z}, {0.02f, 1.00f, 1.20f}, {0.40f, 0.62f, 0.88f},
+        Boite(r3d, meshes, {-2.0099f, 1.40f, z}, {0.02f, 1.00f, 1.20f}, {0.40f, 0.62f, 0.88f},
               false);
     }
 
-    // La table (exercice 23), centree en (0.20 ; -0.40), et ses deux objets : ils portent ombre.
-    const float32 tx = 0.20f;
-    const float32 tz = -0.40f;
+    // La table (exercice 23), centree en (0.60 ; 0.70), et ses deux objets : ils portent ombre.
+    const float32 tx = 0.60f;
+    const float32 tz = 0.70f;
     const NkVec3f bois = {0.55f, 0.35f, 0.20f};
     Boite(r3d, meshes, {tx, 0.725f, tz}, {1.20f, 0.05f, 0.80f}, bois, true);   // plateau
-    for (float32 dx : {-0.55f, 0.55f}) {
-        for (float32 dz : {-0.35f, 0.35f}) {
-            Boite(r3d, meshes, {tx + dx, 0.35f, tz + dz}, {0.05f, 0.70f, 0.05f},
+    for (float32 dx : {-0.57f, 0.57f}) {
+        for (float32 dz : {-0.37f, 0.37f}) {
+            Boite(r3d, meshes, {tx + dx, 0.35f, tz + dz}, {0.06f, 0.70f, 0.06f},
                   {0.35f, 0.22f, 0.12f}, true);                                  // pieds
         }
     }
@@ -288,15 +289,15 @@ struct Point {
     int y;
 };
 const Point kPoints[] = {
-    {"sol devant la table", 300, 650},
-    {"sol sous la table", 650, 470},
-    {"sol au pied du mur du fond", 900, 450},
-    {"bas du mur du fond", 900, 420},
-    {"plateau", 700, 395},
-    {"plateau a cote de la boite bleue", 735, 365},
-    {"mur gauche", 250, 420},
-    {"mur gauche a gauche de la table", 480, 370},
-    {"mur droit", 1200, 420},
+    {"sol devant la table", 330, 600},
+    {"sol sous la table", 545, 515},
+    {"sol au pied du mur du fond", 900, 398},
+    {"bas du mur du fond", 900, 355},
+    {"plateau", 660, 500},
+    {"plateau a cote de la boite bleue", 664, 418},
+    {"mur gauche", 235, 390},
+    {"mur gauche a gauche de la table", 420, 345},
+    {"mur droit", 1180, 400},
 };
 
 int Relever(const char *chemin) {
