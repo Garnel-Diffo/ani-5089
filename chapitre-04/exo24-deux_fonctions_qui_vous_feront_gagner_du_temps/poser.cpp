@@ -10,7 +10,7 @@
 // l'autre ordre, l'echelle s'appliquerait aussi a la translation et deplacerait le centre.
 //
 // LA SALLE : interieur de 4 m sur 4, plafond a 2.50 m, murs de 0.10 m (face interieure a 2.00 m du
-// centre), la porte et les deux fenetres de l'exercice 22 (avancees de 1 mm), la table de
+// centre), la porte et les deux fenetres de l'exercice 22 (avancees de 0.1 mm), la table de
 // l'exercice 23 (dessus a 0.75 m), une armoire contre le mur du fond et un tabouret. Sur la table :
 // une boite rouge, une boite haute bleue et une feuille de papier A4 (21 x 29.7 cm, 5 mm de haut).
 //
@@ -76,9 +76,9 @@ const uint32 kLargeur = 1280;
 const uint32 kHauteur = 720;
 const int kImagesParCapture = 30;   // la carte d'ombre du moteur se remplit sur plusieurs images
 
-// La table, centree en (kTableX ; kTableZ), et ses pieds (exercice 23).
-const float kTableX = 0.20f;
-const float kTableZ = -0.40f;
+// La table de l'exercice 23 : centree en x = 0.60 et z = 0.70, pieds de 6 cm dans les coins.
+const float kTableX = 0.60f;
+const float kTableZ = 0.70f;
 
 const NkVec3f kMur = {0.72f, 0.70f, 0.66f};
 const NkVec3f kBois = {0.55f, 0.35f, 0.20f};
@@ -93,27 +93,21 @@ struct Objet {
 };
 using Salle = std::vector<Objet>;
 
-// Ce qui ne se pose ni au sol ni sur la table est ecrit de la meme facon dans les deux versions :
-// le plafond, les deux fenetres (centre a 1.40 m) et le plateau de la table (dessus a 0.75 m).
-void PosesCommunes(Salle &s) {
+} // namespace
+
+// ===== DEBUT AVANT =====
+// La salle COMPLETE avant la reecriture : chaque centre est calcule a la main (la moitie de la
+// hauteur, et 0.75 de plus sur la table), puis compose a la main en Translate * Scale.
+void SalleAvant(Salle &s) {
     s.push_back({"plafond", NkMat4f::Translate({0.f, 2.55f, 0.f}) *
                                 NkMat4f::Scale({4.2f, 0.10f, 4.2f}), {0.85f, 0.85f, 0.85f}, false});
     for (float z : {-0.90f, 0.90f}) {
-        s.push_back({"fenetre", NkMat4f::Translate({-2.009f, 1.40f, z}) *
+        s.push_back({"fenetre", NkMat4f::Translate({-2.0099f, 1.40f, z}) *
                                     NkMat4f::Scale({0.02f, 1.00f, 1.20f}), {0.40f, 0.62f, 0.88f},
                      false});
     }
     s.push_back({"plateau", NkMat4f::Translate({kTableX, 0.725f, kTableZ}) *
                                 NkMat4f::Scale({1.20f, 0.05f, 0.80f}), kBois, true});
-}
-
-} // namespace
-
-// ===== DEBUT AVANT =====
-// La salle avant la reecriture : chaque centre est calcule a la main (la moitie de la hauteur, et
-// 0.75 de plus sur la table), puis compose a la main en Translate * Scale.
-void SalleAvant(Salle &s) {
-    PosesCommunes(s);
     s.push_back({"mur du fond", NkMat4f::Translate({0.f, 1.25f, -2.05f}) *
                                     NkMat4f::Scale({4.2f, 2.50f, 0.10f}), kMur, false});
     s.push_back({"mur de l'entree", NkMat4f::Translate({0.f, 1.25f, 2.05f}) *
@@ -122,19 +116,19 @@ void SalleAvant(Salle &s) {
                                    NkMat4f::Scale({0.10f, 2.50f, 4.2f}), kMur, false});
     s.push_back({"mur droit", NkMat4f::Translate({2.05f, 1.25f, 0.f}) *
                                   NkMat4f::Scale({0.10f, 2.50f, 4.2f}), kMur, false});
-    s.push_back({"porte", NkMat4f::Translate({-0.70f, 1.00f, -2.009f}) *
+    s.push_back({"porte", NkMat4f::Translate({-0.70f, 1.00f, -2.0099f}) *
                               NkMat4f::Scale({0.90f, 2.00f, 0.02f}), {0.45f, 0.26f, 0.12f},
                  false});
-    for (float dx : {-0.55f, 0.55f}) {
-        for (float dz : {-0.35f, 0.35f}) {
+    for (float dx : {-0.57f, 0.57f}) {
+        for (float dz : {-0.37f, 0.37f}) {
             s.push_back({"pied", NkMat4f::Translate({kTableX + dx, 0.35f, kTableZ + dz}) *
-                                     NkMat4f::Scale({0.05f, 0.70f, 0.05f}), kPied, true});
+                                     NkMat4f::Scale({0.06f, 0.70f, 0.06f}), kPied, true});
         }
     }
     s.push_back({"armoire", NkMat4f::Translate({1.30f, 0.90f, -1.79f}) *
                                 NkMat4f::Scale({0.80f, 1.80f, 0.40f}), {0.30f, 0.45f, 0.35f},
                  true});
-    s.push_back({"tabouret", NkMat4f::Translate({-0.90f, 0.225f, 0.30f}) *
+    s.push_back({"tabouret", NkMat4f::Translate({-0.90f, 0.225f, 1.20f}) *
                                  NkMat4f::Scale({0.35f, 0.45f, 0.35f}), {0.60f, 0.50f, 0.30f},
                  true});
     s.push_back({"boite rouge", NkMat4f::Translate({kTableX - 0.25f, 0.85f, kTableZ + 0.05f}) *
@@ -150,25 +144,34 @@ void SalleAvant(Salle &s) {
 // ===== FIN AVANT =====
 
 // ===== DEBUT APRES =====
-// La meme salle reecrite : tout ce qui est debout sur le sol passe par PoserAuSol, tout ce qui est
-// pose sur la table par PoserSurTable. Plus aucun centre n'est calcule a la main.
+// La meme salle COMPLETE reecrite : tout ce qui est debout sur le sol passe par PoserAuSol, tout
+// ce qui est pose sur la table par PoserSurTable. Le plafond, les fenetres et le plateau, qui ne
+// sont ni au sol ni poses sur la table, restent ecrits a la main, comme avant.
 void SalleApres(Salle &s) {
-    PosesCommunes(s);
+    s.push_back({"plafond", NkMat4f::Translate({0.f, 2.55f, 0.f}) *
+                                NkMat4f::Scale({4.2f, 0.10f, 4.2f}), {0.85f, 0.85f, 0.85f}, false});
+    for (float z : {-0.90f, 0.90f}) {
+        s.push_back({"fenetre", NkMat4f::Translate({-2.0099f, 1.40f, z}) *
+                                    NkMat4f::Scale({0.02f, 1.00f, 1.20f}), {0.40f, 0.62f, 0.88f},
+                     false});
+    }
+    s.push_back({"plateau", NkMat4f::Translate({kTableX, 0.725f, kTableZ}) *
+                                NkMat4f::Scale({1.20f, 0.05f, 0.80f}), kBois, true});
     s.push_back({"mur du fond", PoserAuSol({4.2f, 2.50f, 0.10f}, 0.f, -2.05f), kMur, false});
     s.push_back({"mur de l'entree", PoserAuSol({4.2f, 2.50f, 0.10f}, 0.f, 2.05f), kMur, false});
     s.push_back({"mur gauche", PoserAuSol({0.10f, 2.50f, 4.2f}, -2.05f, 0.f), kMur, false});
     s.push_back({"mur droit", PoserAuSol({0.10f, 2.50f, 4.2f}, 2.05f, 0.f), kMur, false});
-    s.push_back({"porte", PoserAuSol({0.90f, 2.00f, 0.02f}, -0.70f, -2.009f),
+    s.push_back({"porte", PoserAuSol({0.90f, 2.00f, 0.02f}, -0.70f, -2.0099f),
                  {0.45f, 0.26f, 0.12f}, false});
-    for (float dx : {-0.55f, 0.55f}) {
-        for (float dz : {-0.35f, 0.35f}) {
-            s.push_back({"pied", PoserAuSol({0.05f, 0.70f, 0.05f}, kTableX + dx, kTableZ + dz),
+    for (float dx : {-0.57f, 0.57f}) {
+        for (float dz : {-0.37f, 0.37f}) {
+            s.push_back({"pied", PoserAuSol({0.06f, 0.70f, 0.06f}, kTableX + dx, kTableZ + dz),
                          kPied, true});
         }
     }
     s.push_back({"armoire", PoserAuSol({0.80f, 1.80f, 0.40f}, 1.30f, -1.79f),
                  {0.30f, 0.45f, 0.35f}, true});
-    s.push_back({"tabouret", PoserAuSol({0.35f, 0.45f, 0.35f}, -0.90f, 0.30f),
+    s.push_back({"tabouret", PoserAuSol({0.35f, 0.45f, 0.35f}, -0.90f, 1.20f),
                  {0.60f, 0.50f, 0.30f}, true});
     s.push_back({"boite rouge",
                  PoserSurTable({0.30f, 0.20f, 0.20f}, kTableX - 0.25f, kTableZ + 0.05f),
@@ -220,20 +223,20 @@ bool Essai(const char *quoi, const NkMat4f &m, const NkVec3f &basAttendu,
 int Verifier() {
     int faux = 0;
     std::printf("PoserAuSol et PoserSurTable sur des objets dont on connait la place :\n");
-    // Un pied de la table de l'exercice 23 : 0.70 m de haut, du sol au dessous du plateau.
-    faux += Essai("pied 0.05 x 0.70 x 0.05 au sol en (0.75 ; -0.05)",
-                  PoserAuSol({0.05f, 0.70f, 0.05f}, 0.75f, -0.05f), {0.725f, 0.f, -0.075f},
-                  {0.775f, 0.70f, -0.025f}) ? 0 : 1;
+    // Un pied de la table de l'exercice 23 (calcul.txt) : du sol au dessous du plateau, a 0.70 m.
+    faux += Essai("pied 0.06 x 0.70 x 0.06 au sol en (1.17 ; 1.07)",
+                  PoserAuSol({0.06f, 0.70f, 0.06f}, 1.17f, 1.07f), {1.14f, 0.f, 1.04f},
+                  {1.20f, 0.70f, 1.10f}) ? 0 : 1;
     // Un bloc plat aux trois dimensions differentes : un cube d'un metre ne prouverait rien.
     faux += Essai("bloc plat 0.60 x 0.10 x 0.40 au sol en (1 ; -1)",
                   PoserAuSol({0.60f, 0.10f, 0.40f}, 1.f, -1.f), {0.70f, 0.f, -1.20f},
                   {1.30f, 0.10f, -0.80f}) ? 0 : 1;
-    faux += Essai("boite 0.30 x 0.20 x 0.20 sur la table en (-0.05 ; -0.35)",
-                  PoserSurTable({0.30f, 0.20f, 0.20f}, -0.05f, -0.35f), {-0.20f, 0.75f, -0.45f},
-                  {0.10f, 0.95f, -0.25f}) ? 0 : 1;
-    faux += Essai("feuille A4 0.21 x 0.005 x 0.297 sur la table en (0.25 ; -0.18)",
-                  PoserSurTable({0.21f, 0.005f, 0.297f}, 0.25f, -0.18f),
-                  {0.145f, 0.75f, -0.3285f}, {0.355f, 0.755f, -0.0315f}) ? 0 : 1;
+    faux += Essai("boite 0.30 x 0.20 x 0.20 sur la table en (0.35 ; 0.75)",
+                  PoserSurTable({0.30f, 0.20f, 0.20f}, 0.35f, 0.75f), {0.20f, 0.75f, 0.65f},
+                  {0.50f, 0.95f, 0.85f}) ? 0 : 1;
+    faux += Essai("feuille A4 0.21 x 0.005 x 0.297 sur la table en (0.65 ; 0.92)",
+                  PoserSurTable({0.21f, 0.005f, 0.297f}, 0.65f, 0.92f), {0.545f, 0.75f, 0.7715f},
+                  {0.755f, 0.755f, 1.0685f}) ? 0 : 1;
 
     std::printf("\nLe meme bloc plat dans l'ordre inverse, Scale * Translate (pour comparer) :\n");
     const NkVec3f t = {0.60f, 0.10f, 0.40f};
@@ -370,8 +373,8 @@ void Dessine(Rendu &r, const Salle &salle) {
     r3d->ResetFrame();
     if (auto *mc = r.scene->GetMaterialCollection()) mc->Upload();
     NkCamera3DData cd;
-    cd.position = {1.60f, 1.65f, 1.70f};
-    cd.target = {-0.40f, 0.55f, -0.70f};
+    cd.position = {1.90f, 1.95f, 1.90f};
+    cd.target = {-0.50f, 0.15f, -0.60f};
     cd.up = {0.f, 1.f, 0.f};
     cd.fovY = 70.f;
     cd.aspect = float32(kLargeur) / float32(kHauteur);

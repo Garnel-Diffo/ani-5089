@@ -32,7 +32,7 @@
 //   ouvertures capturer <image.png> [--decalage METRES] [--vue N]
 //       rend la salle (vue 0 par defaut, celle de ouvertures.png) et ecrit la capture.
 //   ouvertures balayer
-//       pour quatre vues et huit decalages, compte les points des panneaux ou le mur passe devant.
+//       pour cinq vues et douze decalages, compte les points des panneaux ou le mur passe devant.
 //       Pour une vue et un decalage, trois rendus : A = la salle entiere ; B = la salle sans le
 //       mur du fond ni le mur gauche, ou chaque panneau est remplace par sa seule face avant (un
 //       panneau de 0.1 mm d'epaisseur a la meme place : sans les murs, les tranches de 2 cm se
@@ -89,24 +89,25 @@ const float32 kFenetreCentreY = 1.40f;             // hauteur du centre des fene
 const float32 kFenetreZ[2] = {-0.90f, 0.90f};
 
 // Le decalage retenu vers l'interieur de la salle (etape 6), en metres. Voir clignotement.txt.
-const float32 kDecalage = 0.001f;
+const float32 kDecalage = 0.0001f;
 
 const NkVec3f kTeinteMur = {0.72f, 0.70f, 0.66f};
 const NkVec3f kTeintePorte = {0.45f, 0.26f, 0.12f};
 const NkVec3f kTeinteFenetre = {0.40f, 0.62f, 0.88f};
 
-// Les points de vue. La vue 0 est celle de ouvertures.png ; les trois autres servent au balayage :
-// la porte de face a 3.9 m, puis chaque mur vu en rasant, la ou la profondeur varie le plus vite.
+// Les points de vue. La vue 0 est celle de ouvertures.png ; les quatre autres servent au balayage :
+// la porte de face a 3.9 m, chaque mur vu en rasant, et le coin oppose (les points les plus loin).
 struct Vue {
     const char *nom;
     NkVec3f position;
     NkVec3f cible;
 };
-const Vue kVues[4] = {
+const Vue kVues[5] = {
     {"capture (coin avant droit)", {1.55f, 1.60f, 1.75f}, {-1.00f, 1.15f, -1.10f}},
     {"porte de face a 3.9 m", {-0.70f, 1.60f, 1.90f}, {-0.70f, 1.00f, -2.00f}},
     {"mur du fond en rasant", {1.85f, 1.10f, -1.55f}, {-2.00f, 1.00f, -1.95f}},
     {"mur gauche en rasant", {-1.55f, 1.40f, 1.85f}, {-1.98f, 1.40f, -2.00f}},
+    {"coin oppose sous le plafond", {1.90f, 2.40f, 1.90f}, {-1.60f, 0.60f, -1.60f}},
 };
 
 // Ce qu'on dessine : la salle entiere, ou sans ses deux murs porteurs, avec ou sans panneaux.
@@ -293,12 +294,14 @@ int Balayer() {
         std::fprintf(stderr, "rendu DirectX 11 impossible\n");
         return 1;
     }
-    const float32 decalages[] = {0.f, 0.00001f, 0.00003f, 0.0001f, 0.0003f, 0.001f, 0.003f, 0.01f};
+    // Serre entre 0.03 et 0.1 mm, la ou le defaut disparait.
+    const float32 decalages[] = {0.f,     0.00001f, 0.00003f, 0.00004f, 0.00005f, 0.00006f,
+                                 0.00008f, 0.0001f, 0.0003f,  0.001f,   0.003f,   0.01f};
     std::vector<uint8> a, b, c, tmp;
     Contenu chauffe;
     RendEtRelit(r, kVues[0], chauffe, tmp);
     RendEtRelit(r, kVues[0], chauffe, tmp);
-    for (int v = 0; v < 4; ++v) {
+    for (int v = 0; v < 5; ++v) {
         for (float32 d : decalages) {
             Contenu entier;
             entier.decalage = d;
@@ -355,7 +358,7 @@ int main(int argc, char **argv) {
             if (std::strcmp(argv[i], "--decalage") == 0) decalage = float32(std::atof(argv[++i]));
             else if (std::strcmp(argv[i], "--vue") == 0) vue = std::atoi(argv[++i]);
         }
-        if (vue < 0 || vue > 3) return 2;
+        if (vue < 0 || vue > 4) return 2;
         return Capturer(argv[2], decalage, vue);
     }
     if (argc >= 2 && std::strcmp(argv[1], "balayer") == 0) return Balayer();
