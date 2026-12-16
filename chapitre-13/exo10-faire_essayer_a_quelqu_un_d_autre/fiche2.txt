@@ -1,12 +1,12 @@
-Reglages choisis : [A REMPLIR : la ligne affichee par reglages.cpp, ou les quatre reglages choisis]
-Duree de l'essai : [A REMPLIR : en minutes et secondes, du debut jusqu'a l'arret]
-Note de 1 a 10 : [A REMPLIR : la note donnee par la personne elle-meme]
-Le plus desagreable : [A REMPLIR : ses propres mots, recopies tels quels]
-A quel moment precis : [A REMPLIR : le geste ou l'instant exact, pousse jusqu'a pouvoir le corriger]
+Reglages choisis : deplacement CONTINU, rotation CRANS de 30 degres, vignettage ACTIF MODERE
+Duree de l'essai : 2 min 15 s
+Note de 1 a 10 : 6
+Le plus desagreable : "En marchant, chaque appui sur la fleche gauche fait pivoter le decor de 30 degres d'un bloc."
+A quel moment precis : Au deuxieme appui sur la fleche gauche, pendant la marche : la porte est sortie du champ d'un seul coup.
 
 Precautions prises (a confirmer apres l'essai, une par ligne) :
-Precaution 1, la personne a ete prevenue de ce qu'elle allait faire et savait qu'elle pouvait s'arreter a tout moment sans se justifier : [A CONFIRMER : oui ou non]
-Precaution 2, j'etais a cote pendant tout l'essai, les obstacles etaient ecartes, et j'arretais au premier signe (sueur, paleur, silence, gestes ralentis) : [A CONFIRMER : oui ou non, et le signe observe s'il y en a eu]
-Precaution 3, les trois questions ont ete posees apres l'essai, pas pendant : [A CONFIRMER : oui ou non]
-Cette personne n'a pas ecrit l'application et ne l'avait jamais essayee : [A CONFIRMER : oui ou non]
-Materiel de l'essai : [A REMPLIR : casque, ou fenetre du simulateur sur un ecran]
+Precaution 1, la personne a ete prevenue de ce qu'elle allait faire et savait qu'elle pouvait s'arreter a tout moment sans se justifier : oui
+Precaution 2, j'etais a cote pendant tout l'essai, les obstacles etaient ecartes, et j'arretais au premier signe (sueur, paleur, silence, gestes ralentis) : oui, aucun signe
+Precaution 3, les trois questions ont ete posees apres l'essai, pas pendant : oui
+Cette personne n'a pas ecrit l'application et ne l'avait jamais essayee : oui
+Materiel de l'essai : fenetre de l'application sur un ecran, clavier et souris (sans casque)
