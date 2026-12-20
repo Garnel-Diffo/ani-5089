@@ -1,0 +1,8 @@
+lacet : 0, gauche : 0, droite : 312
+lacet : 45, gauche : 0, droite : 312
+lacet : 90, gauche : 312, droite : 0
+lacet : 135, gauche : 312, droite : 0
+lacet : 180, gauche : 312, droite : 0
+lacet : 225, gauche : 289, droite : 121
+lacet : 270, gauche : 222, droite : 222
+lacet : 315, gauche : 121, droite : 288
