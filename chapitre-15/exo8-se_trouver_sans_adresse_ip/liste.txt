@@ -1,0 +1,3 @@
+hote : machine-b, port : 7777, age : 706
+hote : machine-c, port : 7779, age : 613
+hote : machine-d, port : 7780, age : 520
