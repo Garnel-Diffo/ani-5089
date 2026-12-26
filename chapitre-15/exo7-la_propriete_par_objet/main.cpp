@@ -33,12 +33,14 @@ int main() {
 
         std::string verdict;
         if (action == "SAISIR") {
-            if (actuel == hote) {
-                verdict = "ACCORDE";   // libre : l'acteur en devient le proprietaire
-                actuel = acteur;
-            } else if (actuel == acteur) {
+            // On regarde d'abord si l'acteur possede deja l'objet : l'hote, qui possede d'office
+            // tout objet libre, qui le saisit recoit donc DEJA A VOUS et l'objet reste libre.
+            if (actuel == acteur) {
                 verdict = "DEJA A VOUS";   // un refus, meme si rien de mal ne se produit
                 ++refus;
+            } else if (actuel == hote) {
+                verdict = "ACCORDE";   // libre : l'acteur en devient le proprietaire
+                actuel = acteur;
             } else {
                 verdict = "TENU PAR " + actuel;   // tenu par un autre : rien ne change
                 ++refus;
